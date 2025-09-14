@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fractions from Illustrations — Add & Subtract | Mr. McLean Math</title>
+<style>
+  :root{
+    --panel:#ffffff; --ink:#111; --muted:#6b7280; --border:#e5e7eb; --shade:#f8fafc;
+    --accent:#2563eb; --green:#16a34a; --red:#dc2626;
+  }
+  body{ margin:0; background:var(--shade); color:var(--ink);
+        font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"; }
+  header{ position:sticky; top:0; z-index:3; background:var(--panel); border-bottom:1px solid var(--border); }
+  .wrap{ max-width:1200px; margin:0 auto; padding:12px 16px; }
+  h1{ font-size:28px; margin:8px 0 4px; }
+  .subtitle{ color:var(--muted); font-size:14px; margin-bottom:8px; }
+  .controls{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .row{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .btn,.select{ font-size:18px; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:#fff; cursor:pointer; }
+  .btn.primary{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.ghost{ background:#fff; }
+  .pill{ padding:8px 12px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:16px; cursor:pointer; }
+  .pill.active{ background:#111; color:#fff; border-color:#111; }
+  .toggle{ display:inline-flex; gap:6px; align-items:center; font-size:16px; }
+  main{ padding:16px; }
+  .grid{ display:grid; gap:16px; grid-template-columns:1fr; }
+  @media(min-width:900px){ .grid{ grid-template-columns:2fr 1fr; } }
+  .card{ background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px; }
+  .question-area{ display:grid; gap:16px; grid-template-columns:1fr; }
+  @media(min-width:860px){ .question-area{ grid-template-columns:1fr 1fr; } }
+  .prompt{ font-size:28px; font-weight:700; }
+  .viz{ display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  .small{ font-size:14px; color:var(--muted); }
+  .answer-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .answer-input{ font-size:26px; padding:12px 14px; border-radius:12px; border:2px solid var(--border); width:260px; outline:none; }
+  .answer-input:focus{ border-color:var(--accent); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+  .feedback{ min-height:28px; font-size:20px; font-weight:700; }
+  .feedback.ok{ color:var(--green); }
+  .feedback.no{ color:var(--red); }
+  .answer-show{ background:#f1f5f9; border-radius:12px; padding:12px; border:1px solid var(--border); }
+  .steps{ background:#fff; border:1px dashed var(--border); border-radius:12px; padding:12px; }
+  .stats{ display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:14px; }
+  .footer{ text-align:center; color:var(--muted); padding:20px 8px; }
+  .row-sb{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .kbd{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#111; color:#fff; padding:2px 6px; border-radius:6px; font-size:14px; }
+  .bar-label{ font-size:16px; color:#333; }
+  .hidden{ display:none !important; }
+  .ws-grid{ display:grid; gap:12px; grid-template-columns:1fr; }
+  @media(min-width:800px){ .ws-grid{ grid-template-columns:1fr 1fr; } }
+  @media(min-width:1100px){ .ws-grid{ grid-template-columns:1fr 1fr 1fr; } }
+  .ws-card{ border:1px solid var(--border); border-radius:12px; padding:12px; background:#fff; }
+  .ws-num{ font-weight:700; }
+  .answer-line{ border-top:1px dashed var(--border); margin-top:8px; padding-top:8px; min-height:20px; }
+  /* Big font defaults for projector */
+  body{ font-size:18px; }
+  /* Live region for screen readers */
+  #live{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Fractions from Illustrations — Add &amp; Subtract</h1>
+    <div class="subtitle">Free input • Player must read the bars themselves • Same-denominator Easy • Denominators ≤ 12 • No negatives</div>
+    <div class="controls">
+      <div class="row" role="group" aria-label="Difficulty">
+        <button class="pill active" data-diff="easy" aria-pressed="true">🟢 Easy</button>
+        <button class="pill" data-diff="medium" aria-pressed="false">🟡 Medium</button>
+        <button class="pill" data-diff="hard" aria-pressed="false">🔴 Hard</button>
+        <button class="pill" data-diff="mixed" aria-pressed="false">🎲 Mixed</button>
+      </div>
+      <span class="small">|</span>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="soundT" checked /> Sound</label>
+        <label class="toggle"><input type="checkbox" id="hcT" /> High contrast</label>
+        <label class="toggle"><input type="checkbox" id="timerT" /> Timer</label>
+        <select id="timerLen" class="select" aria-label="Timer length" disabled>
+          <option value="30">30s</option>
+          <option value="60" selected>60s</option>
+          <option value="90">90s</option>
+          <option value="120">120s</option>
+        </select>
+      </div>
+      <span class="small">|</span>
+      <div class="row">
+        <button class="btn primary" id="gameTab" aria-pressed="true">Game mode</button>
+        <button class="btn ghost" id="wsTab">Worksheet mode</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- GAME MODE -->
+  <section id="game" class="grid">
+    <div class="card">
+      <div class="row-sb">
+        <div class="prompt" aria-label="Problem">Read the bars, then type your result.</div>
+        <div class="stats" aria-live="polite">
+          <span>Score: <b id="score">0</b></span>
+          <span>Streak: <b id="streak">0</b></span>
+          <span>Correct: <b id="correct">0</b>/<b id="total">0</b></span>
+          <span id="timerBox" class="hidden">⏱️ <b id="timeLeft">60</b>s</span>
+        </div>
+      </div>
+
+      <div class="question-area" id="qArea">
+        <div class="viz" aria-label="Left and right illustrations">
+          <div class="bar-label">Left</div>
+          <div id="vizA"></div>
+          <div class="bar-label" id="opLabel" style="font-weight:700;font-size:22px; margin-top:6px;">?</div>
+          <div class="bar-label">Right</div>
+          <div id="vizB"></div>
+        </div>
+
+        <div>
+          <div class="small">Type a fraction or mixed number: <span class="kbd">3/5</span>, <span class="kbd">2</span>, <span class="kbd">2 1/4</span>. Keyboard: <span class="kbd">Enter</span>=Submit/Next, <span class="kbd">Esc</span>=Clear.</div>
+          <div class="answer-row" style="margin-top:10px;">
+            <input id="answer" class="answer-input" aria-label="Your answer" autocomplete="off" />
+            <button id="submit" class="btn primary" aria-label="Submit answer">Submit</button>
+            <button id="next" class="btn hidden" aria-label="Next problem">Next</button>
+            <button id="showSteps" class="btn ghost" aria-label="Show steps">Show Steps</button>
+          </div>
+          <div id="fb" class="feedback" aria-live="polite"></div>
+          <div id="ansReveal" class="answer-show hidden"></div>
+          <div id="steps" class="steps hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="font-size:20px;font-weight:700;">Session Summary</div>
+      <div id="summary" class="small">Answer problems to see your summary here.</div>
+    </div>
+  </section>
+
+  <!-- WORKSHEET MODE -->
+  <section id="worksheet" class="card hidden" aria-hidden="true">
+    <div class="row-sb">
+      <div class="section-title" style="font-size:20px;font-weight:700;">Worksheet Generator</div>
+      <div class="row">
+        <span class="small">Set size:</span>
+        <button class="pill" data-ws="5">5</button>
+        <button class="pill active" data-ws="10">10</button>
+        <button class="pill" data-ws="15">15</button>
+        <button id="genWS" class="btn primary">Generate</button>
+        <button id="revealAll" class="btn">Reveal all</button>
+        <button id="hideAll" class="btn ghost">Hide all</button>
+      </div>
+    </div>
+    <div class="small" id="wsHeader">
+      Instruction: Read each pair of bars, determine the fractions, then add or subtract as shown by the operator between them. Answer as a fraction or mixed number. Simplifying is optional; reveals show both forms.
+    </div>
+    <div id="wsGrid" class="ws-grid"></div>
+  </section>
+
+  <div id="live" aria-live="polite" aria-atomic="true"></div>
+</main>
+
+<div class="footer">Created by Mr. McLean Math.</div>
+
+<script>
+/* RNG with optional ?seed */
+function xorshift32(seed){ let x=seed|0||123456789; return function(){ x^=x<<13; x^=x>>>17; x^=x<<5; return ((x>>>0)/4294967296); }; }
+function getParam(name){ const u=new URL(location.href); return u.searchParams.get(name); }
+const seedParam=getParam("seed");
+const rng = seedParam ? xorshift32(hashStr(seedParam)) : Math.random;
+function hashStr(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0;}
+function rnd(){ return (seedParam?rng():Math.random()); }
+function rndInt(a,b){ return Math.floor(rnd()*(b-a+1))+a; }
+function choice(a){ return a[rndInt(0,a.length-1)]; }
+
+/* Math helpers */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function lcm(a,b){ return Math.abs(a*b)/gcd(a,b); }
+function simplify(n,d){ const g=gcd(n,d); return [n/g,d/g]; }
+function toMixed(n,d){ const w=Math.trunc(n/d); return {w,n:n-w*d,d}; }
+function fracEqual(A,B){ return A.n*B.d===B.n*A.d; }
+
+/* Parse input: W, a/b, W a/b; no negatives in this game */
+function parseAnswer(s){
+  if(!s) return null;
+  s=s.trim().replace(/\s+/g,' ');
+  if(/-/.test(s)) return null;
+  if(/^\d+$/.test(s)) return {n:parseInt(s,10), d:1};
+  let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if(m){ const W=+m[1], a=+m[2], b=+m[3]; if(b===0) return null; return {n:W*b+a, d:b}; }
+  m=s.match(/^(\d+)\/(\d+)$/);
+  if(m){ const a=+m[1], b=+m[2]; if(b===0) return null; return {n:a,d:b}; }
+  return null;
+}
+
+/* Formatting (unsimplified + simplified + mixed if relevant) */
+function formatPack(n,d){
+  const [ns,ds]=simplify(n,d);
+  const uns = d===1?`${n}`:`${n}/${d}`;
+  const sim = ds===1?`${ns}`:`${ns}/${ds}`;
+  let mixed="";
+  if(ns>=ds && ds!==1){ const mm=toMixed(ns,ds); mixed = mm.n===0?`${mm.w}`:`${mm.w} ${mm.n}/${mm.d}`; }
+  return {unsimplified:uns, simplified:sim, mixed};
+}
+
+/* Problem generation */
+const DEN_MIN=2, DEN_MAX=12;
+const WHOLE_E=[0,3], WHOLE_O=[0,5];
+
+function genFrac(d){ d=d||rndInt(DEN_MIN,DEN_MAX); return {w:0,n:rndInt(1,d-1),d}; }
+function genMixed(d,wholeRange){ d=d||rndInt(DEN_MIN,DEN_MAX); return {w:rndInt(wholeRange[0],wholeRange[1]), n:rndInt(1,d-1), d}; }
+function partsToImproper(p){ return {n:p.w*p.d + p.n, d:p.d}; }
+function wholeToImproper(w){ return {n:w, d:1}; }
+
+function ensureNonNeg(op,L,R){ if(op==='+') return [L,R]; if(L.n*R.d < R.n*L.d) return [R,L]; return [L,R]; }
+
+function genProblem(tier){
+  let structure, sameDen=(tier==='easy');
+  if(tier==='easy'){ structure = choice(['FF','MF','FM']); }
+  else if(tier==='medium'){ structure = choice(['FF','MF','FM','WF','MW']); }
+  else if(tier==='hard'){ structure = choice(['FF','MF','FM','WF','MW']); }
+  else { return genProblem(choice(['easy','medium','hard'])); }
+
+  const op = choice(['+','-']);
+  let A,B,left,right;
+
+  if(structure==='FF'){
+    const d = sameDen ? rndInt(DEN_MIN,DEN_MAX) : null;
+    const a=genFrac(d), b=genFrac(sameDen?d:null);
+    A=a; B=b; left=partsToImproper(a); right=partsToImproper(b);
+  }else if(structure==='MF'){
+    const d = sameDen ? rndInt(DEN_MIN,DEN_MAX) : null;
+    const a=genMixed(d, tier==='easy'?WHOLE_E:WHOLE_O), b=genFrac(sameDen?d:null);
+    A=a; B=b; left=partsToImproper(a); right=partsToImproper(b);
+  }else if(structure==='FM'){
+    const d = sameDen ? rndInt(DEN_MIN,DEN_MAX) : null;
+    const a=genFrac(d), b=genMixed(sameDen?d:null, tier==='easy'?WHOLE_E:WHOLE_O);
+    A=a; B=b; left=partsToImproper(a); right=partsToImproper(b);
+  }else if(structure==='WF'){
+    const w=rndInt(WHOLE_O[0],WHOLE_O[1]); const b=genFrac();
+    A={w, n:0, d:1}; B=b; left=wholeToImproper(w); right=partsToImproper(b);
+  }else if(structure==='MW'){
+    const a=genMixed(null,WHOLE_O); const w=rndInt(WHOLE_O[0],WHOLE_O[1]);
+    A=a; B={w, n:0, d:1}; left=partsToImproper(a); right=wholeToImproper(w);
+  }
+
+  let [L,R]=ensureNonNeg(op,left,right);
+  if(L!==left){ const t=A; A=B; B=t; } // swap visuals if needed
+  left=L; right=R;
+
+  if(tier==='easy' && left.d!==right.d) return genProblem('easy'); // enforce same denom
+
+  return {tier, op, A, B, left, right};
+}
+
+/* SVG rendering (bars) — ONLY CHANGE: darker, thicker cell borders for easy counting */
+function makeBarSVG(part,label){
+  const size=120, gap=6, stroke='#000', strokeW=2, fill='#9bd18b', white='#fff';
+  const nodes=[];
+  // Whole squares (solid)
+  for(let i=0;i<part.w;i++){
+    nodes.push(`<rect x="${(size+gap)*i}" y="0" width="${size}" height="${size}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`);
+  }
+  const offset=(size+gap)*part.w;
+  if(part.n>0){
+    const h=size/part.d;
+    // background
+    nodes.push(`<rect x="${offset}" y="0" width="${size}" height="${size}" fill="${white}" stroke="${stroke}" stroke-width="${strokeW}"/>`);
+    // draw each cell with a dark border
+    for(let k=0;k<part.d;k++){
+      const y = k*h;
+      // cell outline (no fill)
+      nodes.push(`<rect x="${offset}" y="${y}" width="${size}" height="${h}" fill="none" stroke="${stroke}" stroke-width="${strokeW}"/>`);
+    }
+    // shade bottom n cells fully
+    for(let k=0;k<part.n;k++){
+      const y = size - (k+1)*h;
+      nodes.push(`<rect x="${offset}" y="${y}" width="${size}" height="${h}" fill="${fill}" opacity="1.0" stroke="${stroke}" stroke-width="${strokeW}"/>`);
+    }
+  }
+  const totalW = offset + (part.n>0? size:0) || size;
+  return `<svg width="${Math.max(totalW,size)}" height="${size}" viewBox="0 0 ${Math.max(totalW,size)} ${size}" role="img" aria-label="${label}">${nodes.join('')}</svg>`;
+}
+
+/* Steps: reveal what each bar represented, THEN do the math */
+function stepsHTML(op,A,B){
+  const Ai=partsToImproper(A), Bi=partsToImproper(B);
+  const leftStr = A.w>0 ? (A.n?`${A.w} ${A.n}/${A.d}`:`${A.w}`) : `${A.n}/${A.d}`;
+  const rightStr= B.w>0 ? (B.n?`${B.w} ${B.n}/${B.d}`:`${B.w}`) : `${B.n}/${B.d}`;
+  const d=lcm(Ai.d,Bi.d), aMul=d/Ai.d, bMul=d/Bi.d, an=Ai.n*aMul, bn=Bi.n*bMul;
+  const raw=`${Ai.n}/${Ai.d} ${op} ${Bi.n}/${Bi.d}`;
+  const conv=`${an}/${d} ${op} ${bn}/${d}`;
+  const rn=op==='+'?an+bn:an-bn;
+  const [sn,sd]=simplify(rn,d);
+  const mixed = (sn>=sd && sd!==1)? (()=>{ const m=toMixed(sn,sd); return m.n===0?`${m.w}`:`${m.w} ${m.n}/${m.d}`; })() : '';
+  return `
+    <div><b>What the bars show:</b> Left = ${leftStr} , Right = ${rightStr}</div>
+    <div><b>Convert to improper:</b> ${raw}</div>
+    <div><b>Common denominator (LCM):</b> ${conv}</div>
+    <div><b>Combine:</b> ${rn}/${d}</div>
+    <div><b>Simplify:</b> ${sd===1?sn:`${sn}/${sd}`} ${mixed?`(mixed: ${mixed})`:''}</div>
+  `;
+}
+
+/* State */
+let DIFF='easy', SCORE=0, STREAK=0, TOTAL=0, CORRECT=0;
+let CURRENT=null, WAITING_NEXT=false;
+let TIMER=null, TIMELEFT=60, TIMER_ON=false, SOUND_ON=true;
+
+/* Sounds (beeps) */
+const audioCtx=(window.AudioContext||window.webkitAudioContext)?new (window.AudioContext||window.webkitAudioContext)():null;
+function beep(freq=880,dur=0.08){
+  if(!SOUND_ON||!audioCtx) return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type='sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.2,audioCtx.currentTime+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+  o.start(); o.stop(audioCtx.currentTime+dur);
+}
+
+/* DOM */
+const els = {
+  diffBtns:[...document.querySelectorAll('.pill[data-diff]')],
+  gameTab:document.getElementById('gameTab'),
+  wsTab:document.getElementById('wsTab'),
+  gameSec:document.getElementById('game'),
+  wsSec:document.getElementById('worksheet'),
+  score:document.getElementById('score'),
+  streak:document.getElementById('streak'),
+  total:document.getElementById('total'),
+  correct:document.getElementById('correct'),
+  timerT:document.getElementById('timerT'),
+  timerLen:document.getElementById('timerLen'),
+  timerBox:document.getElementById('timerBox'),
+  timeLeft:document.getElementById('timeLeft'),
+  soundT:document.getElementById('soundT'),
+  hcT:document.getElementById('hcT'),
+  vizA:document.getElementById('vizA'),
+  vizB:document.getElementById('vizB'),
+  opLabel:document.getElementById('opLabel'),
+  answer:document.getElementById('answer'),
+  submit:document.getElementById('submit'),
+  next:document.getElementById('next'),
+  showSteps:document.getElementById('showSteps'),
+  fb:document.getElementById('fb'),
+  ansReveal:document.getElementById('ansReveal'),
+  steps:document.getElementById('steps'),
+  summary:document.getElementById('summary'),
+  wsGrid:document.getElementById('wsGrid')
+};
+
+/* Difficulty */
+els.diffBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    els.diffBtns.forEach(x=>{ x.classList.remove('active'); x.setAttribute('aria-pressed','false'); });
+    b.classList.add('active'); b.setAttribute('aria-pressed','true');
+    DIFF=b.dataset.diff; newProblem();
+  });
+});
+
+/* Tabs */
+els.gameTab.addEventListener('click', ()=>{
+  els.gameTab.classList.add('primary'); els.wsTab.classList.remove('primary'); els.wsTab.classList.add('ghost'); els.gameTab.classList.remove('ghost');
+  els.gameSec.classList.remove('hidden'); els.wsSec.classList.add('hidden'); els.wsSec.setAttribute('aria-hidden','true');
+});
+els.wsTab.addEventListener('click', ()=>{
+  els.wsTab.classList.add('primary'); els.gameTab.classList.remove('primary'); els.gameTab.classList.add('ghost'); els.wsTab.classList.remove('ghost');
+  els.wsSec.classList.remove('hidden'); els.wsSec.setAttribute('aria-hidden','false'); els.gameSec.classList.add('hidden');
+});
+
+/* Toggles */
+els.timerT.addEventListener('change', ()=>{
+  TIMER_ON=els.timerT.checked; els.timerLen.disabled=!TIMER_ON; els.timerBox.classList.toggle('hidden',!TIMER_ON); resetTimer();
+});
+els.timerLen.addEventListener('change', ()=>{ TIMELEFT=parseInt(els.timerLen.value,10); els.timeLeft.textContent=TIMELEFT; resetTimer(); });
+els.soundT.addEventListener('change', ()=>{ SOUND_ON=els.soundT.checked; });
+els.hcT.addEventListener('change', ()=>{ document.body.style.backgroundColor=els.hcT.checked?'#fff':'var(--shade)'; document.body.style.color=els.hcT.checked?'#000':'var(--ink)'; });
+
+/* Render */
+function renderProblem(p){
+  els.vizA.innerHTML = makeBarSVG(p.A,"Left quantity");
+  els.vizB.innerHTML = makeBarSVG(p.B,"Right quantity");
+  els.opLabel.textContent = (p.op==='+' ? '+' : '−');
+  els.fb.textContent=''; els.fb.className='feedback';
+  els.ansReveal.classList.add('hidden'); els.steps.classList.add('hidden');
+  els.next.classList.add('hidden'); els.submit.classList.remove('hidden');
+  WAITING_NEXT=false; els.answer.value=''; els.answer.focus(); resetTimer();
+}
+function computeAnswer(p){
+  const d=lcm(p.left.d,p.right.d);
+  const an=p.left.n*(d/p.left.d), bn=p.right.n*(d/p.right.d);
+  const rn=p.op==='+'?an+bn:an-bn; return {n:rn,d};
+}
+
+function showCorrect(ans,p){
+  const pack=formatPack(ans.n,ans.d);
+  const leftStr = p.A.w>0 ? (p.A.n?`${p.A.w} ${p.A.n}/${p.A.d}`:`${p.A.w}`) : `${p.A.n}/${p.A.d}`;
+  const rightStr = p.B.w>0 ? (p.B.n?`${p.B.w} ${p.B.n}/${p.B.d}`:`${p.B.w}`) : `${p.B.n}/${p.B.d}`;
+  els.fb.textContent='Correct!'; els.fb.className='feedback ok';
+  els.ansReveal.innerHTML = `
+    <div><b>What the bars showed:</b> Left = ${leftStr} , Right = ${rightStr} , Operator = ${p.op}</div>
+    <div><b>Answer (unsimplified):</b> ${pack.unsimplified}</div>
+    <div><b>Answer (simplified):</b> ${pack.simplified}${pack.mixed?` (mixed: ${pack.mixed})`:''}</div>`;
+  els.ansReveal.classList.remove('hidden'); els.steps.classList.add('hidden');
+  els.submit.classList.add('hidden'); els.next.classList.remove('hidden'); WAITING_NEXT=true;
+  announce('Correct! Press Enter for Next.');
+}
+function showIncorrect(){ els.fb.textContent='Incorrect — try again or Show Steps.'; els.fb.className='feedback no'; beep(220,0.09); announce('Incorrect.'); }
+
+function updateSummary(){
+  const acc = TOTAL? Math.round(100*CORRECT/TOTAL):0;
+  els.summary.innerHTML = `
+    <div><b>Total answered:</b> ${TOTAL}</div>
+    <div><b>Correct:</b> ${CORRECT}</div>
+    <div><b>Accuracy:</b> ${acc}%</div>
+    <div><b>Score:</b> ${SCORE}</div>
+    <div><b>Current streak:</b> ${STREAK}</div>`;
+  document.getElementById('score').textContent=SCORE;
+  document.getElementById('streak').textContent=STREAK;
+  document.getElementById('total').textContent=TOTAL;
+  document.getElementById('correct').textContent=CORRECT;
+}
+
+function newProblem(){ CURRENT=genProblem(DIFF==='mixed'?'mixed':DIFF); renderProblem(CURRENT); }
+function submitAnswer(){
+  if(WAITING_NEXT){ nextProblem(); return; }
+  const parsed=parseAnswer(els.answer.value);
+  if(!parsed){ showIncorrect(); return; }
+  const target=computeAnswer(CURRENT);
+  if(fracEqual(parsed,target)){
+    CORRECT++; TOTAL++; SCORE+=10; STREAK++; if(STREAK>0 && STREAK%5===0) SCORE+=5;
+    updateSummary(); beep(880,0.07); setTimeout(()=>beep(1320,0.06),50);
+    showCorrect(target,CURRENT);
+  }else{
+    TOTAL++; STREAK=0; updateSummary(); showIncorrect();
+  }
+}
+function nextProblem(){ WAITING_NEXT=false; newProblem(); }
+
+/* Steps */
+document.getElementById('showSteps').addEventListener('click', ()=>{
+  els.steps.innerHTML = stepsHTML(CURRENT.op, CURRENT.A, CURRENT.B);
+  els.steps.classList.remove('hidden');
+});
+
+/* Buttons & Keys */
+document.getElementById('submit').addEventListener('click', submitAnswer);
+document.getElementById('next').addEventListener('click', nextProblem);
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); if(WAITING_NEXT) nextProblem(); else submitAnswer(); }
+  else if(e.key==='Escape'){ els.answer.value=''; els.answer.focus(); }
+});
+
+/* Timer */
+function resetTimer(){
+  clearInterval(TIMER);
+  if(!TIMER_ON){ els.timerBox.classList.add('hidden'); return; }
+  els.timerBox.classList.remove('hidden');
+  TIMELEFT=parseInt(document.getElementById('timerLen').value,10);
+  document.getElementById('timeLeft').textContent=TIMELEFT;
+  TIMER=setInterval(()=>{
+    TIMELEFT--; document.getElementById('timeLeft').textContent=TIMELEFT;
+    if(TIMELEFT<=0){
+      clearInterval(TIMER);
+      if(!WAITING_NEXT){ TOTAL++; STREAK=0; updateSummary(); showIncorrect(); announce('Time up.'); }
+    }
+  },1000);
+}
+
+/* Accessibility live announce */
+function announce(msg){ const live=document.getElementById('live'); live.textContent=''; setTimeout(()=>{ live.textContent=msg; },10); }
+
+/* Worksheet */
+const wsBtns=[...document.querySelectorAll('.pill[data-ws]')]; let WS_SIZE=10;
+wsBtns.forEach(b=>b.addEventListener('click', ()=>{ wsBtns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); WS_SIZE=+b.dataset.ws; }));
+document.getElementById('genWS').addEventListener('click', ()=>{
+  const grid=els.wsGrid; grid.innerHTML='';
+  const tier=DIFF, problems=[];
+  for(let i=0;i<WS_SIZE;i++) problems.push(genProblem(tier));
+  problems.forEach((p,i)=>{
+    const card=document.createElement('div'); card.className='ws-card';
+    const num=`<div class="ws-num">#${i+1}</div>`;
+    const left=makeBarSVG(p.A,"Left"), right=makeBarSVG(p.B,"Right");
+    const op = `<div style="font-size:22px;font-weight:700;margin:6px 0;">${p.op==='+'?'+':'−'}</div>`;
+    const top=`<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><div>${left}</div><div>${op}</div><div>${right}</div></div>`;
+    const ans=document.createElement('div'); ans.className='answer-line'; ans.dataset.state='hidden';
+    const btn=document.createElement('button'); btn.className='btn'; btn.textContent='Reveal';
+    btn.addEventListener('click', ()=>{
+      if(ans.dataset.state==='shown'){ ans.innerHTML=''; ans.dataset.state='hidden'; btn.textContent='Reveal'; }
+      else{
+        const t=computeAnswer(p), pack=formatPack(t.n,t.d);
+        const aStr = p.A.w>0?(p.A.n?`${p.A.w} ${p.A.n}/${p.A.d}`:`${p.A.w}`):`${p.A.n}/${p.A.d}`;
+        const bStr = p.B.w>0?(p.B.n?`${p.B.w} ${p.B.n}/${p.B.d}`:`${p.B.w}`):`${p.B.n}/${p.B.d}`;
+        ans.innerHTML = `<div><b>Bars → numbers:</b> Left = ${aStr} , Right = ${bStr} , Operator = ${p.op}</div>
+                         <div><b>Unsimplified:</b> ${pack.unsimplified}</div>
+                         <div><b>Simplified:</b> ${pack.simplified}${pack.mixed?` (mixed: ${pack.mixed})`:''}</div>`;
+        ans.dataset.state='shown'; btn.textContent='Hide';
+      }
+    });
+    card.innerHTML = num + top + `<div style="margin-top:6px;">Answer: _________</div>`;
+    card.appendChild(btn); card.appendChild(ans); grid.appendChild(card);
+  });
+  grid.dataset.ready='1';
+});
+document.getElementById('revealAll').addEventListener('click', ()=>{
+  const grid=els.wsGrid; if(grid.dataset.ready!=='1') return;
+  [...grid.querySelectorAll('.ws-card')].forEach(c=>{ const btn=c.querySelector('button.btn'); const ans=c.querySelector('.answer-line'); if(ans.dataset.state!=='shown') btn.click(); });
+});
+document.getElementById('hideAll').addEventListener('click', ()=>{
+  const grid=els.wsGrid;
+  [...grid.querySelectorAll('.ws-card')].forEach(c=>{ const btn=c.querySelector('button.btn'); const ans=c.querySelector('.answer-line'); if(ans.dataset.state==='shown') btn.click(); });
+});
+
+/* Init */
+function init(){
+  const d=getParam('diff'); if(d && ['easy','medium','hard','mixed'].includes(d)){
+    DIFF=d; els.diffBtns.forEach(x=>{ const on=x.dataset.diff===DIFF; x.classList.toggle('active',on); x.setAttribute('aria-pressed',on?'true':'false'); });
+  }
+  const t=getParam('timer'); if(t==='1'){ document.getElementById('timerT').checked=true; document.getElementById('timerT').dispatchEvent(new Event('change')); }
+  updateSummary(); newProblem();
+}
+init();
+</script>
+</body>
+</html>
