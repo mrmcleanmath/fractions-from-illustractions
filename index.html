@@ -23,8 +23,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
 .toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .label{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:6px}
-
-/* Critical layout fix: visual equation NEVER wraps. Each side scales to available width. */
 .visual-equation{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
@@ -36,11 +34,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .visual-side{min-width:0;display:flex;justify-content:center;align-items:center}
 .visual-side svg{display:block;width:100%;max-width:100%;height:auto;max-height:180px}
 .operator{font-size:clamp(28px,5vw,46px);font-weight:900;line-height:1;text-align:center;min-width:36px}
-
 .answer-area{max-width:620px;margin:0 auto}
 .helper{text-align:center;color:var(--muted);font-size:14px;margin-bottom:10px}
-.answer-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
-input{font:inherit;font-size:20px;padding:11px 13px;border:2px solid var(--border);border-radius:11px;width:min(300px,100%);text-align:center}
+.answer-row{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+.answer-fields{display:flex;gap:14px;align-items:center;justify-content:center}
+.field-block{display:grid;gap:6px;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+input{font:inherit;font-size:20px;padding:9px 10px;border:2px solid var(--border);border-radius:11px;text-align:center}
+.whole-input{width:96px;height:64px;font-size:24px;font-weight:800}
+.fraction-inputs{display:grid;grid-template-rows:auto 3px auto;gap:5px;width:96px}
+.fraction-inputs input{width:96px;height:48px;font-size:22px;font-weight:800}
+.input-frac-line{width:100%;height:3px;border-radius:99px;background:var(--ink)}
+.answer-actions{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
 input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .feedback{min-height:48px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;text-align:center}
 .feedback.ok{color:var(--green);font-weight:850}.feedback.no{color:var(--red);font-weight:850}
@@ -48,7 +52,6 @@ input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(37
 .answer-show.show,.steps.show{display:block}
 .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .stat{padding:7px 11px;border:1px solid var(--border);border-radius:999px;font-size:13px;font-weight:800}
-
 .worksheet{display:none}
 .ws-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 select{font:inherit;border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px}
@@ -61,13 +64,11 @@ select{font:inherit;border:1px solid var(--border);border-radius:10px;background
 .answer-line{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);min-height:24px}
 .ws-answer{display:none;margin-top:7px;color:#374151}.ws-answer.show{display:block}
 .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
-
 @media(max-width:650px){
   .ws-grid{grid-template-columns:1fr}
   .visual-equation{gap:6px}
   .operator{min-width:25px}
-  .answer-row{align-items:stretch}
-  .answer-row input{width:100%}
+  .answer-row{flex-direction:column}
 }
 @media print{
   body{background:#fff}.wrap{max-width:none;padding:0}
@@ -83,14 +84,13 @@ select{font:inherit;border:1px solid var(--border);border-radius:10px;background
 <header>
   <div>
     <h1>Fractions from Illustrations — Add &amp; Subtract</h1>
-    <div class="subtitle">Read the illustrations, then add or subtract the fractions.</div>
+    <div class="subtitle">Read the illustrations, then add or subtract fractions with the same denominator.</div>
   </div>
   <div class="tabs">
     <button id="practiceTab" class="active" type="button">Practice</button>
     <button id="worksheetTab" type="button">Worksheet</button>
   </div>
 </header>
-
 <section id="practiceCard" class="card">
   <div class="toolbar">
     <div>
@@ -103,32 +103,41 @@ select{font:inherit;border:1px solid var(--border);border-radius:10px;background
     </div>
     <button id="newBtn" type="button">New Question</button>
   </div>
-
   <div class="visual-equation" aria-label="Fraction illustrations">
     <div id="vizA" class="visual-side"></div>
     <div id="opLabel" class="operator">+</div>
     <div id="vizB" class="visual-side"></div>
   </div>
-
   <div class="answer-area">
-    <div class="helper">Type a fraction, whole number, or mixed number.</div>
+    <div class="helper">Use the whole-number box, the fraction boxes, or both.</div>
     <div class="answer-row">
-      <input id="answer" type="text" autocomplete="off" inputmode="text" placeholder="e.g. 3/5 or 2 1/4">
-      <button id="submit" class="primary" type="button">Check</button>
-      <button id="next" type="button" disabled>Next</button>
-      <button id="clearBtn" type="button">Clear</button>
+      <div class="answer-fields" aria-label="Answer fields">
+        <label class="field-block">Whole number
+          <input id="wholeAnswer" class="whole-input" type="text" autocomplete="off" inputmode="numeric" maxlength="3" placeholder="0">
+        </label>
+        <div class="field-block">Fraction
+          <div class="fraction-inputs">
+            <input id="numeratorAnswer" type="text" autocomplete="off" inputmode="numeric" maxlength="3" placeholder="0" aria-label="Numerator">
+            <div class="input-frac-line" aria-hidden="true"></div>
+            <input id="denominatorAnswer" type="text" autocomplete="off" inputmode="numeric" maxlength="3" placeholder="1" aria-label="Denominator">
+          </div>
+        </div>
+      </div>
+      <div class="answer-actions">
+        <button id="submit" class="primary" type="button">Check</button>
+        <button id="next" type="button" disabled>Next</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
     </div>
     <div id="fb" class="feedback">Read both illustrations and enter your answer.</div>
     <div id="ansReveal" class="answer-show"></div>
     <div id="steps" class="steps"></div>
   </div>
-
   <div class="stats">
     <div class="stat">Correct: <span id="correct">0</span></div>
     <div class="stat">Incorrect: <span id="incorrect">0</span></div>
   </div>
 </section>
-
 <section id="worksheetCard" class="card worksheet">
   <div class="ws-top">
     <div>
@@ -147,33 +156,32 @@ select{font:inherit;border:1px solid var(--border);border-radius:10px;background
   </div>
   <div id="wsGrid" class="ws-grid"></div>
 </section>
-
 <div class="footer">Created by Mr. McLean Math.</div>
 </div>
-
 <script>
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
 const rndInt=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const choice=a=>a[rndInt(0,a.length-1)];
-
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1}
 function lcm(a,b){return Math.abs(a*b)/gcd(a,b)}
 function simplify(n,d){const g=gcd(n,d);return [n/g,d/g]}
 function toMixed(n,d){const w=Math.trunc(n/d);return {w,n:n-w*d,d}}
 function fracEqual(A,B){return A.n*B.d===B.n*A.d}
-
-function parseAnswer(s){
-  if(!s)return null;
-  s=s.trim().replace(/\s+/g," ");
-  if(!s||/-/.test(s))return null;
-  if(/^\d+$/.test(s))return {n:Number(s),d:1};
-  let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-  if(m){const W=+m[1],a=+m[2],b=+m[3];if(!b)return null;return {n:W*b+a,d:b}}
-  m=s.match(/^(\d+)\/(\d+)$/);
-  if(m){const a=+m[1],b=+m[2];if(!b)return null;return {n:a,d:b}}
-  return null;
+function readAnswer(){
+  const wholeText=$("wholeAnswer").value.trim();
+  const numeratorText=$("numeratorAnswer").value.trim();
+  const denominatorText=$("denominatorAnswer").value.trim();
+  const hasWhole=wholeText!=="",hasNumerator=numeratorText!=="",hasDenominator=denominatorText!=="";
+  if(!hasWhole&&!hasNumerator&&!hasDenominator)return null;
+  if(hasNumerator!==hasDenominator)return null;
+  if((hasWhole&&!/^\d+$/.test(wholeText))||(hasNumerator&&!/^\d+$/.test(numeratorText))||(hasDenominator&&!/^\d+$/.test(denominatorText)))return null;
+  const whole=hasWhole?Number(wholeText):0;
+  if(!hasNumerator)return {n:whole,d:1};
+  const numerator=Number(numeratorText),denominator=Number(denominatorText);
+  if(denominator===0||(whole>0&&numerator>=denominator))return null;
+  return {n:whole*denominator+numerator,d:denominator};
 }
 function formatPack(n,d){
   const [ns,ds]=simplify(n,d);
@@ -183,50 +191,59 @@ function formatPack(n,d){
   if(ns>=ds&&ds!==1){const m=toMixed(ns,ds);mixed=m.n===0?`${m.w}`:`${m.w} ${m.n}/${m.d}`}
   return {unsimplified:uns,simplified:sim,mixed};
 }
-
-const DEN_MIN=2,DEN_MAX=12,WHOLE_E=[0,3],WHOLE_O=[0,5];
-function genFrac(d){d=d||rndInt(DEN_MIN,DEN_MAX);return {w:0,n:rndInt(1,d-1),d}}
-function genMixed(d,range){d=d||rndInt(DEN_MIN,DEN_MAX);return {w:rndInt(range[0],range[1]),n:rndInt(1,d-1),d}}
+const LEVELS={
+  easy:{
+    denominators:[2,3,4,5,6,7,8],
+    structures:["FF","FF","MF","FM","MM","WF","MW"],
+    mixedWhole:[1,2],whole:[1,3]
+  },
+  medium:{
+    denominators:[3,4,5,6,7,8,9,10],
+    structures:["FF","MF","FM","MM","MM","WF","MW"],
+    mixedWhole:[1,4],whole:[2,5]
+  },
+  hard:{
+    denominators:[5,6,7,8,9,10,11,12],
+    structures:["MF","FM","MM","MM","MM","WF","MW"],
+    mixedWhole:[2,6],whole:[3,7]
+  }
+};
+function genFrac(d){return {w:0,n:rndInt(1,d-1),d}}
+function genMixed(d,range){return {w:rndInt(range[0],range[1]),n:rndInt(1,d-1),d}}
 function partsToImproper(p){return {n:p.w*p.d+p.n,d:p.d}}
 function wholeToImproper(w){return {n:w,d:1}}
 function ensureNonNeg(op,L,R){if(op==="+")return [L,R];return L.n*R.d<R.n*L.d?[R,L]:[L,R]}
-
 function genProblem(tier){
-  const sameDen=tier==="easy";
-  const structures=tier==="easy"?["FF","MF","FM"]:["FF","MF","FM","WF","MW"];
-  const structure=choice(structures),op=choice(["+","-"]);
+  const level=LEVELS[tier]||LEVELS.easy;
+  const d=choice(level.denominators),structure=choice(level.structures),op=choice(["+","-"]);
   let A,B,left,right;
   if(structure==="FF"){
-    const d=sameDen?rndInt(DEN_MIN,DEN_MAX):null;
-    A=genFrac(d);B=genFrac(sameDen?d:null);
+    A=genFrac(d);B=genFrac(d);
     left=partsToImproper(A);right=partsToImproper(B);
   }else if(structure==="MF"){
-    const d=sameDen?rndInt(DEN_MIN,DEN_MAX):null;
-    A=genMixed(d,tier==="easy"?WHOLE_E:WHOLE_O);B=genFrac(sameDen?d:null);
+    A=genMixed(d,level.mixedWhole);B=genFrac(d);
     left=partsToImproper(A);right=partsToImproper(B);
   }else if(structure==="FM"){
-    const d=sameDen?rndInt(DEN_MIN,DEN_MAX):null;
-    A=genFrac(d);B=genMixed(sameDen?d:null,tier==="easy"?WHOLE_E:WHOLE_O);
+    A=genFrac(d);B=genMixed(d,level.mixedWhole);
+    left=partsToImproper(A);right=partsToImproper(B);
+  }else if(structure==="MM"){
+    A=genMixed(d,level.mixedWhole);B=genMixed(d,level.mixedWhole);
     left=partsToImproper(A);right=partsToImproper(B);
   }else if(structure==="WF"){
-    const w=rndInt(WHOLE_O[0],WHOLE_O[1]);B=genFrac();A={w,n:0,d:1};
+    const w=rndInt(level.whole[0],level.whole[1]);B=genFrac(d);A={w,n:0,d:1};
     left=wholeToImproper(w);right=partsToImproper(B);
   }else{
-    A=genMixed(null,WHOLE_O);const w=rndInt(WHOLE_O[0],WHOLE_O[1]);B={w,n:0,d:1};
+    A=genMixed(d,level.mixedWhole);const w=rndInt(level.whole[0],level.whole[1]);B={w,n:0,d:1};
     left=partsToImproper(A);right=wholeToImproper(w);
   }
   let [L,R]=ensureNonNeg(op,left,right);
   if(L!==left){[A,B]=[B,A]}
   left=L;right=R;
-  if(tier==="easy"&&left.d!==right.d)return genProblem("easy");
-
-  /* Challenge remains the same mathematical family but rejects identical
-     denominators so it consistently requires denominator reasoning. */
-  if(tier==="hard"&&left.d===right.d&&left.d!==1)return genProblem("hard");
-
+  if(op==="-"&&left.n*right.d===right.n*left.d)return genProblem(tier);
+  if(tier==="hard"&&op==="-"&&B.n>0&&A.n>=B.n&&Math.random()<.7)return genProblem(tier);
+  if(tier==="hard"&&op==="+"&&A.n>0&&B.n>0&&A.n+B.n<d&&Math.random()<.6)return genProblem(tier);
   return {tier,op,A,B,left,right};
 }
-
 function makeBarSVG(part,label){
   const size=120,gap=6,stroke="#111",strokeW=2,fill="#9bd18b",white="#fff";
   const nodes=[];
@@ -247,11 +264,8 @@ function makeBarSVG(part,label){
     }
   }
   const totalW=Math.max(offset+(part.n>0?size:0),size);
-  /* width:100% + viewBox allows the whole illustration to shrink to its half
-     of the horizontal equation instead of forcing the row to wrap. */
   return `<svg viewBox="0 0 ${totalW} ${size}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}">${nodes.join("")}</svg>`;
 }
-
 function computeAnswer(p){
   const d=lcm(p.left.d,p.right.d);
   const an=p.left.n*(d/p.left.d),bn=p.right.n*(d/p.right.d);
@@ -271,9 +285,7 @@ function stepsHTML(p){
           <b>Combine:</b> ${rn}/${d}<br>
           <b>Simplify:</b> ${pack.simplified}${pack.mixed?` (${pack.mixed})`:""}`;
 }
-
 let difficulty="easy",current=null,evaluated=false,correctCount=0,incorrectCount=0;
-
 function renderProblem(p){
   $("vizA").innerHTML=makeBarSVG(p.A,"Left fraction illustration");
   $("vizB").innerHTML=makeBarSVG(p.B,"Right fraction illustration");
@@ -281,23 +293,23 @@ function renderProblem(p){
 }
 function newProblem(){
   current=genProblem(difficulty);evaluated=false;renderProblem(current);
-  $("answer").value="";$("answer").disabled=false;$("submit").disabled=false;$("next").disabled=true;
+  ["wholeAnswer","numeratorAnswer","denominatorAnswer"].forEach(id=>{$(id).value="";$(id).disabled=false});
+  $("submit").disabled=false;$("next").disabled=true;
   $("fb").className="feedback";$("fb").textContent="Read both illustrations and enter your answer.";
   $("ansReveal").className="answer-show";$("ansReveal").innerHTML="";
   $("steps").className="steps";$("steps").innerHTML="";
-  $("answer").focus();
+  $("wholeAnswer").focus();
 }
 function submitAnswer(){
   if(evaluated)return;
-  const parsed=parseAnswer($("answer").value);
+  const parsed=readAnswer();
   if(!parsed){
-    $("fb").className="feedback";$("fb").textContent="Enter a valid fraction, whole number, or mixed number.";
+    $("fb").className="feedback";$("fb").textContent="Enter a whole number, complete fraction, or mixed number.";
     return;
   }
   const target=computeAnswer(current),ok=fracEqual(parsed,target);
-  evaluated=true;$("answer").disabled=true;$("submit").disabled=true;$("next").disabled=false;
+  evaluated=true;["wholeAnswer","numeratorAnswer","denominatorAnswer"].forEach(id=>$(id).disabled=true);$("submit").disabled=true;$("next").disabled=false;
   const pack=formatPack(target.n,target.d);
-
   if(ok){
     correctCount++;$("correct").textContent=correctCount;
     $("fb").className="feedback ok";$("fb").textContent="Correct!";
@@ -309,8 +321,7 @@ function submitAnswer(){
     $("steps").innerHTML=stepsHTML(current);$("steps").classList.add("show");
   }
 }
-function clearAnswer(){if(evaluated)return;$("answer").value="";$("answer").focus()}
-
+function clearAnswer(){if(evaluated)return;["wholeAnswer","numeratorAnswer","denominatorAnswer"].forEach(id=>$(id).value="");$("wholeAnswer").focus()}
 document.querySelectorAll(".level").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".level").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");difficulty=b.dataset.diff;newProblem();
@@ -319,11 +330,10 @@ $("newBtn").addEventListener("click",newProblem);
 $("submit").addEventListener("click",submitAnswer);
 $("next").addEventListener("click",newProblem);
 $("clearBtn").addEventListener("click",clearAnswer);
-$("answer").addEventListener("keydown",e=>{
+["wholeAnswer","numeratorAnswer","denominatorAnswer"].forEach(id=>$(id).addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();evaluated?newProblem():submitAnswer()}
   else if(e.key==="Escape"){e.preventDefault();clearAnswer()}
-});
-
+}));
 function showPractice(){
   $("practiceTab").classList.add("active");$("worksheetTab").classList.remove("active");
   $("practiceCard").style.display="block";$("worksheetCard").style.display="none";
@@ -334,7 +344,6 @@ function showWorksheet(){
 }
 $("practiceTab").addEventListener("click",showPractice);
 $("worksheetTab").addEventListener("click",showWorksheet);
-
 function wsCard(p,i){
   const card=document.createElement("div");card.className="ws-card";
   const top=document.createElement("div");top.className="visual-equation";
@@ -363,7 +372,6 @@ $("genWS").addEventListener("click",generateWorksheet);
 $("revealAll").addEventListener("click",()=>document.querySelectorAll(".ws-answer").forEach(x=>x.classList.add("show")));
 $("hideAll").addEventListener("click",()=>document.querySelectorAll(".ws-answer").forEach(x=>x.classList.remove("show")));
 $("printBtn").addEventListener("click",()=>window.print());
-
 window.__MMM_TEST__={genProblem,computeAnswer,makeBarSVG};
 newProblem();
 })();
